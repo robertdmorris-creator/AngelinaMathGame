@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Classroom Math Challenge</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Patrick+Hand&display=swap');
+
+        :root {
+            --chalkboard: #2d4a3e;
+            --chalk-white: #f8f9fa;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #e2e8f0;
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 30px 30px;
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+
+        .chalkboard {
+            background-color: var(--chalkboard);
+            border: 12px solid #5d4037;
+            box-shadow: inset 0 0 50px rgba(0,0,0,0.5), 0 10px 20px rgba(0,0,0,0.3);
+            border-radius: 8px;
+            color: var(--chalk-white);
+            font-family: 'Patrick Hand', cursive;
+        }
+
+        .paper-button {
+            background: #fff;
+            border: 2px solid #94a3b8;
+            border-bottom: 6px solid #94a3b8;
+            transition: all 0.1s;
+        }
+
+        .paper-button:active {
+            border-bottom-width: 2px;
+            transform: translateY(4px);
+        }
+
+        .school-decoration {
+            position: absolute;
+            z-index: -1;
+            opacity: 0.15;
+            pointer-events: none;
+        }
+
+        .correct-flash {
+            animation: flashGreen 0.5s ease-out;
+        }
+
+        .wrong-flash {
+            animation: flashRed 0.5s ease-out;
+        }
+
+        @keyframes flashGreen {
+            0% { background-color: transparent; }
+            50% { background-color: rgba(34, 197, 94, 0.2); }
+            100% { background-color: transparent; }
+        }
+
+        @keyframes flashRed {
+            0% { background-color: transparent; }
+            50% { background-color: rgba(239, 68, 68, 0.2); }
+            100% { background-color: transparent; }
+        }
+
+        .floating {
+            animation: float 4s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(5deg); }
+        }
+    </style>
+</head>
+<body class="h-screen w-screen flex flex-col items-center justify-center p-4">
+
+    <!-- Background Decorations -->
+    <div class="school-decoration top-10 left-10 floating" style="animation-delay: 0s;">
+        <svg width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3Z"/><path d="M15 3v6h6"/><path d="M9 13h6"/><path d="M9 17h3"/></svg>
+    </div>
+    <div class="school-decoration bottom-10 right-10 floating" style="animation-delay: 1s;">
+        <svg width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m9.06 11.907 8.077-8.077a1.125 1.125 0 0 1 1.591 1.591l-8.077 8.077a1.125 1.125 0 0 1-1.591-1.591Z"/><path d="M18.728 5.421 12 12.149l-1.071 3.214 3.214-1.071 6.728-6.728a1.125 1.125 0 0 0-1.591-1.591Z"/><path d="m3 21 2-2M15 21l-2-2M15 9l-2-2"/></svg>
+    </div>
+
+    <!-- Start Screen -->
+    <div id="start-screen" class="max-w-4xl w-full text-center space-y-8 py-8">
+        <div class="space-y-2">
+            <h1 class="text-6xl md:text-7xl font-extrabold text-slate-800 tracking-tight" style="font-family: 'Patrick Hand', cursive;">Classroom <span class="text-indigo-600">Math</span></h1>
+            <p class="text-slate-600 text-xl font-medium">Relaxed Learning Mode</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-2xl mx-auto">
+            <button onclick="startGame('arithmetic')" class="paper-button p-6 rounded-xl flex flex-col items-center group">
+                <span class="text-4xl mb-2">➕</span>
+                <h3 class="text-xl font-bold text-slate-800">Arithmetic</h3>
+                <p class="text-slate-500 text-sm italic">Add & Subtract</p>
+            </button>
+
+            <button onclick="startGame('division')" class="paper-button p-6 rounded-xl flex flex-col items-center group">
+                <span class="text-4xl mb-2">➗</span>
+                <h3 class="text-xl font-bold text-slate-800">Division</h3>
+                <p class="text-slate-500 text-sm italic">Divide fairly</p>
+            </button>
+
+            <button onclick="startGame('sequence')" class="paper-button p-6 rounded-xl flex flex-col items-center group">
+                <span class="text-4xl mb-2">🔢</span>
+                <h3 class="text-xl font-bold text-slate-800">Sequences</h3>
+                <p class="text-slate-500 text-sm italic">Find the pattern</p>
+            </button>
+
+            <button onclick="startGame('compare')" class="paper-button p-6 rounded-xl flex flex-col items-center group">
+                <span class="text-4xl mb-2">⚖️</span>
+                <h3 class="text-xl font-bold text-slate-800">Compare</h3>
+                <p class="text-slate-500 text-sm italic">Bigger or Smaller?</p>
+            </button>
+        </div>
+        <p class="text-slate-400 italic">No timers! Play as long as you want.</p>
+    </div>
+
+    <!-- Game Play Screen -->
+    <div id="game-play" class="hidden fixed inset-0 flex flex-col items-center p-6 bg-[#f1f5f9]">
+        <!-- Header -->
+        <div class="w-full max-w-4xl flex justify-between items-center mb-6">
+            <button onclick="endGame()" class="paper-button px-6 py-2 rounded-lg font-bold text-slate-600 hover:text-indigo-600 transition-colors">
+                Finish Lesson
+            </button>
+            <div class="flex space-x-6">
+                <div class="bg-white border-2 border-slate-300 px-6 py-2 rounded-lg font-bold shadow-sm text-lg">
+                    Questions Solved: <span id="current-score" class="text-indigo-600">0</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="flash-overlay" class="fixed inset-0 pointer-events-none z-50"></div>
+
+        <!-- Chalkboard Area -->
+        <div class="flex-1 w-full max-w-4xl chalkboard flex flex-col items-center justify-center relative px-4">
+            <div id="question-display" class="text-6xl md:text-8xl mb-12 text-center select-none">
+                <!-- Question here -->
+            </div>
+           
+            <div id="answer-grid" class="grid grid-cols-2 gap-4 w-full max-w-xl">
+                <!-- Buttons generated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Screen -->
+    <div id="results-screen" class="hidden fixed inset-0 bg-[#334155] text-white flex flex-col items-center justify-center p-8 text-center z-[100]">
+        <div class="floating mb-6 text-7xl">🍎</div>
+        <h2 class="text-5xl font-extrabold mb-2" style="font-family: 'Patrick Hand', cursive;">Great Progress!</h2>
+        <p class="text-slate-400 text-xl mb-6 font-medium">You solved</p>
+        <div class="text-9xl font-black mb-12 text-indigo-400" id="final-score">0</div>
+        <p class="text-slate-400 text-xl mb-12 font-medium">math problems today!</p>
+       
+        <div class="flex flex-col sm:flex-row gap-4">
+            <button onclick="resetToMenu()" class="paper-button px-10 py-4 bg-white text-slate-800 rounded-xl font-bold text-xl">Back to Menu</button>
+            <button onclick="restartCurrentGame()" class="paper-button px-10 py-4 bg-indigo-500 border-indigo-700 text-white rounded-xl font-bold text-xl">Keep Practicing</button>
+        </div>
+    </div>
+
+    <script>
+        const state = {
+            currentMode: null,
+            score: 0,
+            currentAnswer: null,
+            difficulty: 1,
+            isGameActive: false
+        };
+
+        const screens = {
+            start: document.getElementById('start-screen'),
+            play: document.getElementById('game-play'),
+            results: document.getElementById('results-screen')
+        };
+
+        const questionDisplay = document.getElementById('question-display');
+        const answerGrid = document.getElementById('answer-grid');
+        const scoreDisplay = document.getElementById('current-score');
+        const flashOverlay = document.getElementById('flash-overlay');
+
+        function showScreen(screenKey) {
+            Object.values(screens).forEach(s => s.classList.add('hidden'));
+            screens[screenKey].classList.remove('hidden');
+        }
+
+        function startGame(mode) {
+            state.currentMode = mode;
+            state.score = 0;
+            state.difficulty = 1;
+            state.isGameActive = true;
+            scoreDisplay.textContent = '0';
+           
+            showScreen('play');
+            generateQuestion();
+        }
+
+        function generateQuestion() {
+            answerGrid.innerHTML = '';
+            let q = "";
+            let options = [];
+            let correct;
+
+            const mode = state.currentMode;
+
+            if (mode === 'division') {
+                const divisor = Math.floor(Math.random() * (2 + Math.floor(state.difficulty/2))) + 2;
+                correct = Math.floor(Math.random() * (5 + Math.floor(state.difficulty/2))) + 1;
+                const dividend = divisor * correct;
+                q = `${dividend} ÷ ${divisor}`;
+            }
+            else if (mode === 'arithmetic') {
+                const ops = ['+', '-', '×'];
+                const op = ops[Math.floor(Math.random() * (state.difficulty > 3 ? 3 : 2))];
+                let n1, n2;
+
+                if (op === '×') {
+                    n1 = Math.floor(Math.random() * (3 + Math.floor(state.difficulty/2))) + 2;
+                    n2 = Math.floor(Math.random() * (3 + Math.floor(state.difficulty/2))) + 2;
+                    correct = n1 * n2;
+                } else if (op === '+') {
+                    n1 = Math.floor(Math.random() * (10 * state.difficulty)) + 5;
+                    n2 = Math.floor(Math.random() * (10 * state.difficulty)) + 5;
+                    correct = n1 + n2;
+                } else {
+                    n1 = Math.floor(Math.random() * (10 * state.difficulty)) + 10;
+                    n2 = Math.floor(Math.random() * n1) + 1;
+                    correct = n1 - n2;
+                }
+                q = `${n1} ${op} ${n2}`;
+            }
+            else if (mode === 'sequence') {
+                const step = Math.floor(Math.random() * 5) + 1;
+                const start = Math.floor(Math.random() * 20);
+                const seq = [start, start + step, start + step * 2, start + step * 3];
+                const hiddenIdx = Math.floor(Math.random() * 4);
+                correct = seq[hiddenIdx];
+                seq[hiddenIdx] = '?';
+                q = seq.join(', ');
+            }
+            else if (mode === 'compare') {
+                const n1 = Math.floor(Math.random() * 50);
+                const n2 = Math.floor(Math.random() * 50);
+                q = `${n1} ___ ${n2}`;
+                correct = n1 > n2 ? '>' : (n1 < n2 ? '<' : '=');
+                options = ['>', '<', '='];
+            }
+
+            state.currentAnswer = correct;
+            questionDisplay.textContent = q;
+
+            if (options.length === 0) {
+                options = [correct];
+                while (options.length < 4) {
+                    let fake = correct + (Math.floor(Math.random() * 10) - 5);
+                    if (fake !== correct && !options.includes(fake)) options.push(fake);
+                }
+                options.sort(() => Math.random() - 0.5);
+            }
+
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "paper-button py-6 rounded-xl text-3xl font-bold text-slate-800 transition-all hover:bg-slate-50";
+                btn.textContent = opt;
+                btn.onclick = () => checkAnswer(opt);
+                answerGrid.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(val) {
+            if (val == state.currentAnswer) {
+                state.score++;
+                state.difficulty += 0.25;
+                scoreDisplay.textContent = state.score;
+                triggerFlash('correct');
+                generateQuestion();
+            } else {
+                triggerFlash('wrong');
+                // No penalty, just shake or flash red to let them try again!
+            }
+        }
+
+        function triggerFlash(type) {
+            const className = type === 'correct' ? 'correct-flash' : 'wrong-flash';
+            flashOverlay.classList.add(className);
+            setTimeout(() => flashOverlay.classList.remove(className), 500);
+        }
+
+        function endGame() {
+            state.isGameActive = false;
+            document.getElementById('final-score').textContent = state.score;
+            showScreen('results');
+        }
+
+        function resetToMenu() {
+            showScreen('start');
+        }
+
+        function restartCurrentGame() {
+            startGame(state.currentMode);
+        }
+
+    </script>
+</body>
+</html>
